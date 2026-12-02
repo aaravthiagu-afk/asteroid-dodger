@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Asteroid Dodger</title>
+  <style>
+    body { margin: 0; background: #111; color: #fff; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; }
+    canvas { background: #1a1a2e; border: 2px solid #4ecca3; box-shadow: 0 0 20px rgba(78, 204, 163, 0.2); }
+    p { margin-top: 10px; color: #aaa; }
+  </style>
+</head>
+<body>
+  <canvas id="game" width="400" height="600"></canvas>
+  <p>Use <strong>Left / Right Arrow Keys</strong> to dodge. Press <strong>Space</strong> to restart.</p>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+
+    let player, asteroids, score, gameOver, keys = {};
+
+    function init() {
+      player = { x: 180, y: 530, w: 40, h: 40, speed: 6 };
+      asteroids = [];
+      score = 0;
+      gameOver = false;
+    }
+
+    document.addEventListener("keydown", e => {
+      keys[e.code] = true;
+      if (e.code === "Space" && gameOver) init();
+    });
+    document.addEventListener("keyup", e => keys[e.code] = false);
+
+    function update() {
+      if (gameOver) return;
+
+      if (keys["ArrowLeft"] && player.x > 0) player.x -= player.speed;
+      if (keys["ArrowRight"] && player.x + player.w < canvas.width) player.x += player.speed;
+
+      if (Math.random() < 0.04) {
+        const size = 20 + Math.random() * 30;
+        asteroids.push({ x: Math.random() * (canvas.width - size), y: -size, w: size, h: size, speed: 3 + Math.random() * 3 });
+      }
+
+      asteroids.forEach(a => {
+        a.y += a.speed;
+        if (player.x < a.x + a.w && player.x + player.w > a.x && player.y < a.y + a.h && player.y + player.h > a.y) {
+          gameOver = true;
+        }
+      });
+
+      asteroids = asteroids.filter(a => a.y < canvas.height);
+      score++;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw Player
+      ctx.fillStyle = "#4ecca3";
+      ctx.fillRect(player.x, player.y, player.w, player.h);
+
+      // Draw Asteroids
+      ctx.fillStyle = "#e94560";
+      asteroids.forEach(a => ctx.fillRect(a.x, a.y, a.w, a.h));
+
+      // Draw Score
+      ctx.fillStyle = "#fff";
+      ctx.font = "20px sans-serif";
+      ctx.fillText("Score: " + Math.floor(score / 10), 15, 30);
+
+      if (gameOver) {
+        ctx.fillStyle = "rgba(0,0,0,0.7)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#fff";
+        ctx.font = "32px sans-serif";
+        ctx.fillText("GAME OVER", 105, 290);
+        ctx.font = "18px sans-serif";
+        ctx.fillText("Press Space to Play Again", 95, 330);
+      }
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    init();
+    loop();
+  </script>
+</body>
+</html>
